@@ -48,6 +48,10 @@
 #include "gui/SearchWidget.h"
 #include "gui/ShortcutSettingsPage.h"
 #include "gui/entry/EntryView.h"
+#ifdef KPXC_FEATURE_NETWORK
+#include "gui/webdav/WebDavSession.h"
+#include "gui/webdav/WebDavUi.h"
+#endif
 #include "gui/osutils/OSUtils.h"
 #include "gui/remote/RemoteSettings.h"
 #include "keeshare/KeeShare.h"
@@ -164,6 +168,27 @@ MainWindow::MainWindow()
     m_entryNewContextMenu->addAction(m_ui->actionEntryNew);
 
     connect(m_ui->menuRemoteSync, &QMenu::aboutToShow, this, &MainWindow::updateRemoteSyncMenuEntries);
+
+#ifdef KPXC_FEATURE_NETWORK
+    // Complete pending WebDAV uploads left over from a previous session (crash, offline save, exit).
+    QTimer::singleShot(1500, this, [this]() {
+        WebDavSession::resumeAllPending(
+            this, {}, [this](int synced, int conflicts, int failed, const QString& lastError) {
+                Q_UNUSED(synced);
+                if (conflicts > 0 || failed > 0) {
+                    QString message = tr("WebDAV: %1 pending upload(s) could not be completed "
+                                         "(%2 conflict(s), %3 failed).")
+                                          .arg(conflicts + failed)
+                                          .arg(conflicts)
+                                          .arg(failed);
+                    if (!lastError.isEmpty()) {
+                        message += QStringLiteral("\n") + lastError;
+                    }
+                    showErrorMessage(message);
+                }
+            });
+    });
+#endif
 
     // Build Entry Level Auto-Type menu
     auto autotypeMenu = new QMenu({}, this);
@@ -998,7 +1023,12 @@ void MainWindow::updateMenuActionState()
     m_ui->actionDatabaseSettings->setEnabled(inDatabase || inDatabaseSettings);
     m_ui->actionDatabaseSecurity->setEnabled(inDatabase || inDatabaseSettings);
     m_ui->actionReports->setEnabled(inDatabase || inReports);
+#ifdef KPXC_FEATURE_NETWORK
+    m_ui->menuRemoteSync->setEnabled(inDatabase || inDatabaseSettings || currentIndex == WelcomeScreen
+                                     || (currentIndex == DatabaseTabScreen && dbWidget));
+#else
     m_ui->menuRemoteSync->setEnabled(inDatabase || inDatabaseSettings);
+#endif
     m_ui->menuExport->setEnabled(inDatabase);
     m_ui->actionDatabaseMerge->setEnabled(inDatabase);
 #ifdef KPXC_FEATURE_BROWSER
@@ -1218,7 +1248,60 @@ void MainWindow::updateRemoteSyncMenuEntries()
     m_ui->menuRemoteSync->clear();
 
     auto dbWidget = m_ui->tabWidget->currentDatabaseWidget();
-    if (dbWidget) {
+
+#ifdef KPXC_FEATURE_NETWORK
+    auto* webdavSettingsAction = m_ui->menuRemoteSync->addAction(tr("WebDAV Settings…"));
+    connect(webdavSettingsAction, &QAction::triggered, this, [this]() { WebDavUi::showSettingsDialog(this); });
+
+    auto* webdavOpenAction = m_ui->menuRemoteSync->addAction(tr("Open Database from WebDAV…"));
+    connect(webdavOpenAction, &QAction::triggered, this, [this]() {
+        WebDavUi::openFromWebDav(this, {}, [this](const QString& localPath) {
+            openDatabase(localPath);
+            switchToDatabases();
+        });
+    });
+
+    if (dbWidget && !dbWidget->isLocked()) {
+        const QString localPath = dbWidget->database()->canonicalFilePath();
+        auto* linkAction = m_ui->menuRemoteSync->addAction(tr("Link Current Database to WebDAV…"));
+        linkAction->setEnabled(!localPath.isEmpty());
+        QPointer<DatabaseWidget> widget(dbWidget);
+        connect(linkAction, &QAction::triggered, this, [this, widget, localPath]() {
+            // Upload the latest local state: save pending edits before linking.
+            if (widget && !widget->isLocked() && widget->database()->isModified()) {
+                if (!widget->save()) {
+                    return;
+                }
+            }
+            const QString path =
+                widget && widget->database() && !widget->database()->canonicalFilePath().isEmpty()
+                    ? widget->database()->canonicalFilePath()
+                    : localPath;
+            WebDavUi::linkDatabase(this, path, {}, [widget](bool linked, const QString&) {
+                if (linked && widget) {
+                    widget->refreshWebDavBinding();
+                }
+            });
+        });
+
+        if (dbWidget->isWebDavBound()) {
+            const QString status = dbWidget->webDavStatusLabel();
+            if (!status.isEmpty()) {
+                auto* statusAction = m_ui->menuRemoteSync->addAction(status);
+                statusAction->setEnabled(false);
+            }
+            auto* syncAction = m_ui->menuRemoteSync->addAction(tr("WebDAV Sync Now"));
+            connect(syncAction, &QAction::triggered, dbWidget, [dbWidget]() { dbWidget->webDavSyncNow(); });
+        }
+        if (dbWidget->hasWebDavConflict()) {
+            auto* resolveAction = m_ui->menuRemoteSync->addAction(tr("Resolve WebDAV Conflict…"));
+            connect(resolveAction, &QAction::triggered, dbWidget, [dbWidget]() { dbWidget->resolveWebDavConflict(); });
+        }
+    }
+    m_ui->menuRemoteSync->addSeparator();
+#endif
+
+    if (dbWidget && !dbWidget->isLocked()) {
         // Setup sync shortcut
         auto action = m_ui->menuRemoteSync->addAction(tr("Setup Remote Sync…"));
         connect(action, &QAction::triggered, dbWidget, &DatabaseWidget::switchToRemoteSettings);

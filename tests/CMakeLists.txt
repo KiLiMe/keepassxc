@@ -115,6 +115,14 @@ add_unit_test(NAME testentry SOURCES TestEntry.cpp
 add_unit_test(NAME testmerge SOURCES TestMerge.cpp
         LIBS testsupport ${TEST_LIBRARIES})
 
+add_unit_test(NAME testwebdavcore SOURCES TestWebDavCore.cpp
+        LIBS ${TEST_LIBRARIES})
+
+if(KPXC_FEATURE_NETWORK)
+    add_unit_test(NAME testwebdavsync SOURCES TestWebDavSync.cpp
+            LIBS ${TEST_LIBRARIES})
+endif()
+
 add_unit_test(NAME testpasswordgenerator SOURCES TestPasswordGenerator.cpp
         LIBS ${TEST_LIBRARIES})
 

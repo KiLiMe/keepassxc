@@ -3025,6 +3025,84 @@ Disable safe saves and try again?</source>
         <source>Merge canceled, no changes were made.</source>
         <translation>合并已取消，未进行任何更改。</translation>
     </message>
+    <message>
+        <source>WebDAV: synchronized with &quot;%1&quot;.</source>
+        <translation>WebDAV：已与“%1”同步。</translation>
+    </message>
+    <message>
+        <source>WebDAV sync failed: %1</source>
+        <translation>WebDAV 同步失败：%1</translation>
+    </message>
+    <message>
+        <source>WebDAV: %1</source>
+        <translation>WebDAV：%1</translation>
+    </message>
+    <message>
+        <source> (conflict)</source>
+        <translation>（冲突）</translation>
+    </message>
+    <message>
+        <source> (upload pending)</source>
+        <translation>（待上传）</translation>
+    </message>
+    <message>
+        <source>Profile: %1
+Remote file: %2</source>
+        <translation>配置：%1
+远端文件：%2</translation>
+    </message>
+    <message>
+        <source>WebDAV: the remote database no longer exists.</source>
+        <translation>WebDAV：远端数据库已不存在。</translation>
+    </message>
+    <message>
+        <source>WebDAV: download failed: %1</source>
+        <translation>WebDAV：下载失败：%1</translation>
+    </message>
+    <message>
+        <source>WebDAV: no local database is open to apply the download.</source>
+        <translation>WebDAV：当前没有打开的本地数据库可供应用下载内容。</translation>
+    </message>
+    <message>
+        <source>WebDAV: unable to create a temporary directory for the downloaded database.</source>
+        <translation>WebDAV：无法为下载的数据库创建临时目录。</translation>
+    </message>
+    <message>
+        <source>WebDAV: unable to stage the downloaded database: %1</source>
+        <translation>WebDAV：无法暂存下载的数据库：%1</translation>
+    </message>
+    <message>
+        <source>WebDAV: the downloaded database could not be opened with the current credentials. Your local database was left unchanged. (%1)</source>
+        <translation>WebDAV：无法使用当前凭据打开下载的数据库。本地数据库保持不变。（%1）</translation>
+    </message>
+    <message>
+        <source>WebDAV: no changes needed to be merged.</source>
+        <translation>WebDAV：无需合并任何更改。</translation>
+    </message>
+    <message>
+        <source>WebDAV: merged changes could not be saved locally: %1</source>
+        <translation>WebDAV：无法将合并后的更改保存到本地：%1</translation>
+    </message>
+    <message>
+        <source>WebDAV: unable to read the merged database for upload.</source>
+        <translation>WebDAV：无法读取合并后的数据库以进行上传。</translation>
+    </message>
+    <message>
+        <source>WebDAV: merged changes from &quot;%1&quot;; uploading the merged database…</source>
+        <translation>WebDAV：已合并来自“%1”的更改，正在上传合并后的数据库…</translation>
+    </message>
+    <message>
+        <source>WebDAV: unable to replace the local database: %1</source>
+        <translation>WebDAV：无法替换本地数据库：%1</translation>
+    </message>
+    <message>
+        <source>WebDAV: the downloaded database could not be opened (%1). Your local database was restored.</source>
+        <translation>WebDAV：无法打开下载的数据库（%1）。本地数据库已恢复。</translation>
+    </message>
+    <message>
+        <source>WebDAV: downloaded the latest database from &quot;%1&quot;.</source>
+        <translation>WebDAV：已从“%1”下载最新数据库。</translation>
+    </message>
 </context>
 <context>
     <name>EditEntryAttachmentsDialog</name>
@@ -6539,6 +6617,30 @@ This version is not meant for production use.</source>
     <message numerus="yes">
         <source>Permanently delete the selected entry(s)</source>
         <translation><numerusform>永久删除所选条目</numerusform></translation>
+    </message>
+    <message>
+        <source>WebDAV: %1 pending upload(s) could not be completed (%2 conflict(s), %3 failed).</source>
+        <translation>WebDAV：有 %1 个待上传项未能完成（%2 个冲突，%3 个失败）。</translation>
+    </message>
+    <message>
+        <source>WebDAV Settings…</source>
+        <translation>WebDAV 设置…</translation>
+    </message>
+    <message>
+        <source>Open Database from WebDAV…</source>
+        <translation>从 WebDAV 打开数据库…</translation>
+    </message>
+    <message>
+        <source>Link Current Database to WebDAV…</source>
+        <translation>将当前数据库关联到 WebDAV…</translation>
+    </message>
+    <message>
+        <source>WebDAV Sync Now</source>
+        <translation>立即同步 WebDAV</translation>
+    </message>
+    <message>
+        <source>Resolve WebDAV Conflict…</source>
+        <translation>解决 WebDAV 冲突…</translation>
     </message>
 </context>
 <context>
@@ -10810,6 +10912,530 @@ Example: JBSWY3DPEHPK3PXP</source>
         <source>Unknown</source>
         <comment>Unknown hardware key name</comment>
         <translation>未知</translation>
+    </message>
+</context>
+<context>
+    <name>WebDavSettingsDialog</name>
+    <message>
+        <source>WebDAV Settings</source>
+        <translation>WebDAV 设置</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>配置</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>新建</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>Profile name:</source>
+        <translation>配置名称：</translation>
+    </message>
+    <message>
+        <source>Server URL:</source>
+        <translation>服务器 URL：</translation>
+    </message>
+    <message>
+        <source>Username:</source>
+        <translation>用户名：</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>密码：</translation>
+    </message>
+    <message>
+        <source>Remote folder:</source>
+        <translation>远端文件夹：</translation>
+    </message>
+    <message>
+        <source>Remote file name:</source>
+        <translation>远端文件名：</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>启用</translation>
+    </message>
+    <message>
+        <source>Upload automatically after saving</source>
+        <translation>保存后自动上传</translation>
+    </message>
+    <message>
+        <source>Allow insecure HTTP</source>
+        <translation>允许不安全的 HTTP</translation>
+    </message>
+    <message>
+        <source>Warning: unencrypted HTTP exposes your WebDAV credentials and database to the network. Use HTTPS unless you fully trust the network.</source>
+        <translation>警告：未加密的 HTTP 会使您的 WebDAV 凭据和数据库暴露在网络中。除非完全信任当前网络，否则请使用 HTTPS。</translation>
+    </message>
+    <message>
+        <source>Test Connection</source>
+        <translation>测试连接</translation>
+    </message>
+    <message>
+        <source>Create Remote Folder</source>
+        <translation>创建远端文件夹</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Insecure HTTP Connection</source>
+        <translation>不安全的 HTTP 连接</translation>
+    </message>
+    <message>
+        <source>This profile uses unencrypted HTTP. Your WebDAV credentials and database will be sent over the network without encryption.
+
+Continue anyway?</source>
+        <translation>此配置使用未加密的 HTTP。您的 WebDAV 凭据和数据库将以明文形式通过网络传输。
+
+仍要继续吗？</translation>
+    </message>
+    <message>
+        <source>Profile saved.</source>
+        <translation>配置已保存。</translation>
+    </message>
+    <message>
+        <source>Delete WebDAV Profile</source>
+        <translation>删除 WebDAV 配置</translation>
+    </message>
+    <message>
+        <source>Delete this WebDAV profile from this device?</source>
+        <translation>要从本设备删除此 WebDAV 配置吗？</translation>
+    </message>
+    <message>
+        <source>Profile deleted.</source>
+        <translation>配置已删除。</translation>
+    </message>
+    <message>
+        <source>Testing connection…</source>
+        <translation>正在测试连接…</translation>
+    </message>
+    <message>
+        <source>Connection successful.</source>
+        <translation>连接成功。</translation>
+    </message>
+    <message>
+        <source>Authentication failed. Check the username and password.</source>
+        <translation>身份验证失败。请检查用户名和密码。</translation>
+    </message>
+    <message>
+        <source>Network error: the server could not be reached. %1</source>
+        <translation>网络错误：无法连接到服务器。%1</translation>
+    </message>
+    <message>
+        <source>Connected, but the remote folder does not exist: %1</source>
+        <translation>已连接，但远端文件夹不存在：%1</translation>
+    </message>
+    <message>
+        <source>Remote Folder Missing</source>
+        <translation>远端文件夹不存在</translation>
+    </message>
+    <message>
+        <source>The remote folder &quot;%1&quot; does not exist. Create it now?</source>
+        <translation>远端文件夹“%1”不存在。是否立即创建？</translation>
+    </message>
+    <message>
+        <source>Connection failed: %1</source>
+        <translation>连接失败：%1</translation>
+    </message>
+    <message>
+        <source>No remote folder is configured. The server root will be used.</source>
+        <translation>未配置远端文件夹，将使用服务器根目录。</translation>
+    </message>
+    <message>
+        <source>Creating remote folder…</source>
+        <translation>正在创建远端文件夹…</translation>
+    </message>
+    <message>
+        <source>Remote folder is ready.</source>
+        <translation>远端文件夹已就绪。</translation>
+    </message>
+    <message>
+        <source>Server URL or full .kdbx file URL</source>
+        <translation>服务器 URL 或完整 .kdbx 文件 URL</translation>
+    </message>
+    <message>
+        <source>Paste a WebDAV server URL or a full database file URL. A full file URL is split automatically.</source>
+        <translation>可粘贴 WebDAV 服务器 URL 或完整数据库文件 URL；完整文件 URL 会自动拆分。</translation>
+    </message>
+    <message>
+        <source>Full file URL split automatically.</source>
+        <translation>已自动拆分完整文件 URL。</translation>
+    </message>
+</context>
+<context>
+    <name>WebDavUi</name>
+    <message>
+        <source>WebDAV</source>
+        <translation>WebDAV</translation>
+    </message>
+    <message>
+        <source>WebDAV Sync Conflict</source>
+        <translation>WebDAV 同步冲突</translation>
+    </message>
+    <message>
+        <source>The database on the WebDAV server was modified by another device since it was last synchronized.</source>
+        <translation>WebDAV 服务器上的数据库自上次同步后已被其他设备修改。</translation>
+    </message>
+    <message>
+        <source>Your local database has been saved. Choose how to resolve the conflict:
+
+%1</source>
+        <translation>您的本地数据库已保存。请选择如何解决冲突：
+
+%1</translation>
+    </message>
+    <message>
+        <source>Overwrite Cloud</source>
+        <translation>覆盖云端</translation>
+    </message>
+    <message>
+        <source>Download Cloud Version</source>
+        <translation>下载云端版本</translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation>合并</translation>
+    </message>
+    <message>
+        <source>Checking the WebDAV server…</source>
+        <translation>正在检查 WebDAV 服务器…</translation>
+    </message>
+    <message>
+        <source>No enabled WebDAV profile is configured. Open WebDAV settings now?</source>
+        <translation>尚未配置可用的 WebDAV 配置。现在打开 WebDAV 设置吗？</translation>
+    </message>
+    <message>
+        <source>Unable to read WebDAV profiles:
+%1
+
+Open WebDAV settings now?</source>
+        <translation>无法读取 WebDAV 配置：
+%1
+
+现在打开 WebDAV 设置吗？</translation>
+    </message>
+    <message>
+        <source>WebDAV Profile</source>
+        <translation>WebDAV 配置</translation>
+    </message>
+    <message>
+        <source>Select a WebDAV profile:</source>
+        <translation>选择 WebDAV 配置：</translation>
+    </message>
+    <message>
+        <source>Unable to check the remote database:
+%1</source>
+        <translation>无法检查远端数据库：
+%1</translation>
+    </message>
+    <message>
+        <source>No database exists on the WebDAV server at:
+%1
+
+Open the local cached database instead?</source>
+        <translation>WebDAV 服务器上不存在数据库：
+%1
+
+是否改为打开本地缓存的数据库？</translation>
+    </message>
+    <message>
+        <source>No database exists on the WebDAV server at:
+%1
+
+Use &quot;Link Current Database to WebDAV…&quot; from the Remote Sync menu to upload a local database first.</source>
+        <translation>WebDAV 服务器上不存在数据库：
+%1
+
+请先使用“数据库 → 远程同步…”菜单中的“将当前数据库关联到 WebDAV…”上传一个本地数据库。</translation>
+    </message>
+    <message>
+        <source>WebDAV Database</source>
+        <translation>WebDAV 数据库</translation>
+    </message>
+    <message>
+        <source>The cloud database has been modified on the WebDAV server.</source>
+        <translation>云端数据库已在 WebDAV 服务器上被修改。</translation>
+    </message>
+    <message>
+        <source>Download the latest version, or open the local cached database?</source>
+        <translation>要下载最新版本，还是打开本地缓存的数据库？</translation>
+    </message>
+    <message>
+        <source>Download Latest</source>
+        <translation>下载最新版本</translation>
+    </message>
+    <message>
+        <source>Open Local Cache</source>
+        <translation>打开本地缓存</translation>
+    </message>
+    <message>
+        <source>Unable to read the pending local cache before downloading. The download was cancelled to protect local changes.</source>
+        <translation>下载前无法读取待上传的本地缓存。为保护本地更改，已取消下载。</translation>
+    </message>
+    <message>
+        <source>Unable to back up the pending local cache before downloading:
+%1</source>
+        <translation>下载前无法备份待上传的本地缓存：
+%1</translation>
+    </message>
+    <message>
+        <source>Downloading database…</source>
+        <translation>正在下载数据库…</translation>
+    </message>
+    <message>
+        <source>WebDAV Download Failed</source>
+        <translation>WebDAV 下载失败</translation>
+    </message>
+    <message>
+        <source>Downloading the database failed:
+%1
+
+Open the local cached database instead?</source>
+        <translation>数据库下载失败：
+%1
+
+是否改为打开本地缓存的数据库？</translation>
+    </message>
+    <message>
+        <source>Downloading the database failed:
+%1</source>
+        <translation>数据库下载失败：
+%1</translation>
+    </message>
+    <message>
+        <source>The remote database no longer exists on the WebDAV server.</source>
+        <translation>远端数据库已不存在于 WebDAV 服务器上。</translation>
+    </message>
+    <message>
+        <source>The database was downloaded, but its WebDAV sync state could not be saved:
+%1</source>
+        <translation>数据库已下载，但无法保存其 WebDAV 同步状态：
+%1</translation>
+    </message>
+    <message>
+        <source>No local database file is open.</source>
+        <translation>当前没有打开本地数据库文件。</translation>
+    </message>
+    <message>
+        <source>Remote Database Exists</source>
+        <translation>远端数据库已存在</translation>
+    </message>
+    <message>
+        <source>A database already exists on the WebDAV server at:
+%1
+
+Overwrite it with the current local database? This replaces the remote copy.</source>
+        <translation>WebDAV 服务器上已存在数据库：
+%1
+
+要用当前本地数据库覆盖它吗？这会替换远端副本。</translation>
+    </message>
+    <message>
+        <source>Unable to read the local database file.</source>
+        <translation>无法读取本地数据库文件。</translation>
+    </message>
+    <message>
+        <source>Uploading database…</source>
+        <translation>正在上传数据库…</translation>
+    </message>
+    <message>
+        <source>The remote database changed while linking. Please try again.</source>
+        <translation>关联期间远端数据库发生了变化，请重试。</translation>
+    </message>
+    <message>
+        <source>WebDAV Upload Failed</source>
+        <translation>WebDAV 上传失败</translation>
+    </message>
+    <message>
+        <source>Unable to upload the database:
+%1</source>
+        <translation>无法上传数据库：
+%1</translation>
+    </message>
+    <message>
+        <source>The database was uploaded, but its WebDAV sync state could not be saved:
+%1</source>
+        <translation>数据库已上传，但无法保存其 WebDAV 同步状态：
+%1</translation>
+    </message>
+    <message>
+        <source>Database linked to WebDAV profile &quot;%1&quot;. Future saves will be uploaded automatically.</source>
+        <translation>数据库已关联到 WebDAV 配置“%1”。今后保存时将自动上传。</translation>
+    </message>
+    <message>
+        <source>Database linked to WebDAV profile &quot;%1&quot;. Automatic upload is disabled for this profile.</source>
+        <translation>数据库已关联到 WebDAV 配置“%1”。此配置已禁用自动上传。</translation>
+    </message>
+</context>
+<context>
+    <name>WebDavSession</name>
+    <message>
+        <source>The WebDAV profile for %1 is unavailable or disabled.</source>
+        <translation>用于 %1 的 WebDAV 配置不可用或已禁用。</translation>
+    </message>
+    <message>
+        <source>The local database for a pending WebDAV upload is unavailable: %1</source>
+        <translation>待上传的本地数据库不可用：%1</translation>
+    </message>
+    <message>
+        <source>This database is not linked to a WebDAV profile.</source>
+        <translation>此数据库未关联到 WebDAV 配置。</translation>
+    </message>
+    <message>
+        <source>The linked WebDAV profile no longer exists. Check WebDAV settings.</source>
+        <translation>关联的 WebDAV 配置已不存在。请检查 WebDAV 设置。</translation>
+    </message>
+    <message>
+        <source>The linked WebDAV profile is disabled. Enable it in WebDAV settings to sync.</source>
+        <translation>关联的 WebDAV 配置已禁用。请在 WebDAV 设置中启用后再同步。</translation>
+    </message>
+    <message>
+        <source>The database file path is unavailable.</source>
+        <translation>数据库文件路径不可用。</translation>
+    </message>
+    <message>
+        <source>Unable to read the local database file for WebDAV sync: %1</source>
+        <translation>无法读取用于 WebDAV 同步的本地数据库文件：%1</translation>
+    </message>
+    <message>
+        <source>A WebDAV sync is already in progress. Please try again in a moment.</source>
+        <translation>WebDAV 同步正在进行中，请稍后再试。</translation>
+    </message>
+    <message>
+        <source>Refusing to upload an empty database file.</source>
+        <translation>拒绝上传空的数据库文件。</translation>
+    </message>
+    <message>
+        <source>The remote database was modified by another device.</source>
+        <translation>远端数据库已被其他设备修改。</translation>
+    </message>
+    <message>
+        <source>WebDAV sync failed.</source>
+        <translation>WebDAV 同步失败。</translation>
+    </message>
+</context>
+<context>
+    <name>WebDavClient</name>
+    <message>
+        <source>Invalid WebDAV URL.</source>
+        <translation>无效的 WebDAV URL。</translation>
+    </message>
+    <message>
+        <source>The WebDAV URL must use HTTP or HTTPS.</source>
+        <translation>WebDAV URL 必须使用 HTTP 或 HTTPS。</translation>
+    </message>
+    <message>
+        <source>Unencrypted HTTP is not allowed for this WebDAV profile.</source>
+        <translation>此 WebDAV 配置不允许使用未加密的 HTTP。</translation>
+    </message>
+    <message>
+        <source>Unable to start WebDAV request.</source>
+        <translation>无法启动 WebDAV 请求。</translation>
+    </message>
+    <message>
+        <source>Invalid redirect target from WebDAV server.</source>
+        <translation>WebDAV 服务器返回了无效的重定向目标。</translation>
+    </message>
+    <message>
+        <source>WebDAV server redirected to an unsupported URL scheme.</source>
+        <translation>WebDAV 服务器重定向到了不受支持的 URL 协议。</translation>
+    </message>
+    <message>
+        <source>WebDAV server redirected to unencrypted HTTP.</source>
+        <translation>WebDAV 服务器重定向到了未加密的 HTTP。</translation>
+    </message>
+</context>
+<context>
+    <name>WebDavSyncService</name>
+    <message>
+        <source>Connection test failed</source>
+        <translation>连接测试失败</translation>
+    </message>
+    <message>
+        <source>The WebDAV server does not allow creating folders at %1</source>
+        <translation>WebDAV 服务器不允许在以下位置创建文件夹：%1</translation>
+    </message>
+    <message>
+        <source>Unable to create remote folder %1</source>
+        <translation>无法创建远端文件夹 %1</translation>
+    </message>
+    <message>
+        <source>WebDAV request failed</source>
+        <translation>WebDAV 请求失败</translation>
+    </message>
+    <message>
+        <source>Unable to read remote file information</source>
+        <translation>无法读取远端文件信息</translation>
+    </message>
+    <message>
+        <source>WebDAV download failed</source>
+        <translation>WebDAV 下载失败</translation>
+    </message>
+    <message>
+        <source>Unable to download the remote database</source>
+        <translation>无法下载远端数据库</translation>
+    </message>
+    <message>
+        <source>The WebDAV server returned an empty database response.</source>
+        <translation>WebDAV 服务器返回了空的数据库响应。</translation>
+    </message>
+    <message>
+        <source>Refusing to upload an empty database file.</source>
+        <translation>拒绝上传空的数据库文件。</translation>
+    </message>
+    <message>
+        <source>The remote revision cannot be verified; refusing to overwrite it.</source>
+        <translation>无法验证远端版本，拒绝覆盖。</translation>
+    </message>
+    <message>
+        <source>WebDAV upload failed</source>
+        <translation>WebDAV 上传失败</translation>
+    </message>
+    <message>
+        <source>The remote database was modified by another device.</source>
+        <translation>远端数据库已被其他设备修改。</translation>
+    </message>
+    <message>
+        <source>Unable to upload the database</source>
+        <translation>无法上传数据库</translation>
+    </message>
+</context>
+<context>
+    <name>WebDavConfig</name>
+    <message>
+        <source>The server address must be a valid HTTP or HTTPS URL.</source>
+        <translation>服务器地址必须是有效的 HTTP 或 HTTPS URL。</translation>
+    </message>
+    <message>
+        <source>The server address must use HTTP or HTTPS.</source>
+        <translation>服务器地址必须使用 HTTP 或 HTTPS。</translation>
+    </message>
+    <message>
+        <source>The server address must not contain a query or fragment.</source>
+        <translation>服务器地址不能包含查询参数或片段。</translation>
+    </message>
+    <message>
+        <source>The remote file name must be a plain file name without path separators.</source>
+        <translation>远端文件名必须是不含路径分隔符的纯文件名。</translation>
+    </message>
+    <message>
+        <source>The remote folder must not contain '.' or '..' path segments.</source>
+        <translation>远端文件夹不能包含“.”或“..”路径段。</translation>
+    </message>
+    <message>
+        <source>This profile uses unencrypted HTTP. Enable 'Allow insecure HTTP' for this profile to store credentials and sync over plain HTTP.</source>
+        <translation>此配置使用未加密的 HTTP。请为该配置启用“允许不安全的 HTTP”，才能通过明文 HTTP 保存凭据并同步。</translation>
     </message>
 </context>
 </TS>

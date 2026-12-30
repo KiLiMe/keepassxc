@@ -437,5 +437,14 @@ Select the remote sync command from the _Database > Remote Sync…_ menu to star
 
 WARNING: In case the remote database is changed by another user/process after the downloading command finishes and before uploading again, those changes will be overwritten. Syncing is not an atomic operation.
 
+=== WebDAV
+KeePassXC includes built-in WebDAV sync (requires `KPXC_FEATURE_NETWORK`).
+
+Configure profiles via _Database > Remote Sync… > WebDAV Settings…_. Enter the server URL (a full .kdbx file URL is also accepted and split automatically), credentials, remote folder and file name. Use *Test Connection* and *Save*. Credentials are encrypted with AES-256-GCM using a device-bound key and are never stored in the KDBX file. HTTPS is enforced unless *Allow insecure HTTP* is explicitly enabled.
+
+Use _Open Database from WebDAV…_ to download and open a remote database, or _Link Current Database to WebDAV…_ to upload a local database. Saves trigger conditional uploads (`If-Match` / `If-None-Match: *` / `If-Unmodified-Since`); failed uploads keep a pending marker and retry at startup, unlock or via _WebDAV Sync Now_. On 409/412 choose *Overwrite Cloud*, *Download Cloud Version*, *Merge* or *Cancel*.
+
+WebDAV profiles, state and cache live under the application local data directory in `webdav/`. Do not copy `device.key` together with `profiles.json`; losing the key requires re-entering WebDAV passwords.
+
 // end::advanced[]
 // end::content[]

@@ -46,7 +46,10 @@ class EntryPreviewWidget;
 class TagView;
 class ElidedLabel;
 class RemoteSettings;
+class WebDavSession;
+struct DownloadResult;
 struct RemoteParams;
+struct WebDavConfig;
 
 namespace Ui
 {
@@ -131,6 +134,16 @@ public:
     void syncWithRemote(const RemoteParams* params);
     void syncDatabaseWithLockedDatabase(const QString& filePath, const RemoteParams* params);
     QList<RemoteParams*> getRemoteParams() const;
+
+#ifdef KPXC_FEATURE_NETWORK
+    // WebDAV cloud binding helpers
+    void refreshWebDavBinding();
+    bool isWebDavBound() const;
+    bool hasWebDavConflict() const;
+    void resolveWebDavConflict();
+    void webDavSyncNow();
+    QString webDavStatusLabel() const;
+#endif
 
 signals:
     // relayed Database signals
@@ -302,6 +315,12 @@ private:
     void openDatabaseFromEntry(const Entry* entry, bool inBackground = true);
     void performIconDownloads(const QList<Entry*>& entries, bool force = false, bool downloadInBackground = false);
     bool performSave(QString& errorMessage, const QString& fileName = {});
+#ifdef KPXC_FEATURE_NETWORK
+    void handleWebDavConflict();
+    void webDavOverwriteCloud();
+    void webDavDownloadCloud(bool merge);
+    void handleWebDavDownload(const DownloadResult& result, const WebDavConfig& profile, bool merge);
+#endif
 
     QSharedPointer<Database> m_db;
 
@@ -350,6 +369,13 @@ private:
 
     // Auto-Type related
     QString m_searchStringForAutoType;
+
+#ifdef KPXC_FEATURE_NETWORK
+    QScopedPointer<WebDavSession> m_webDavSession;
+    bool m_webDavDialogOpen = false;
+    bool m_webDavOperationInProgress = false;
+    bool m_suppressWebDavUpload = false;
+#endif
 };
 
 #endif // KEEPASSX_DATABASEWIDGET_H

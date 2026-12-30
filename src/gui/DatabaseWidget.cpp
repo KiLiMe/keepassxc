@@ -61,7 +61,16 @@
 #include "remote/RemoteSettings.h"
 
 #ifdef KPXC_FEATURE_NETWORK
+#include "core/webdav/WebDavConfig.h"
+#include "core/webdav/WebDavProtocol.h"
+#include "core/webdav/WebDavStateStore.h"
 #include "gui/IconDownloaderDialog.h"
+#include "gui/webdav/WebDavSession.h"
+#include "gui/webdav/WebDavUi.h"
+
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
 #endif
 
 #ifdef KPXC_FEATURE_SSHAGENT
@@ -94,6 +103,9 @@ DatabaseWidget::DatabaseWidget(QSharedPointer<Database> db, QWidget* parent)
     , m_saveAttempts(0)
     , m_remoteSettings(new RemoteSettings(m_db, this))
     , m_entrySearcher(new EntrySearcher(false))
+#ifdef KPXC_FEATURE_NETWORK
+    , m_webDavSession(new WebDavSession(this))
+#endif
 {
     Q_ASSERT(m_db);
 
@@ -225,6 +237,29 @@ DatabaseWidget::DatabaseWidget(QSharedPointer<Database> db, QWidget* parent)
     // clang-format on
 
     connectDatabaseSignals();
+
+#ifdef KPXC_FEATURE_NETWORK
+    m_webDavSession->setDatabasePath(m_db->filePath());
+    connect(m_webDavSession.data(),
+            &WebDavSession::syncSucceeded,
+            this,
+            [this](const QString& profileName, const RemoteFileInfo&) {
+                if (m_db && !isLocked()) {
+                    showMessage(tr("WebDAV: synchronized with \"%1\".").arg(profileName),
+                                MessageWidget::Positive,
+                                true,
+                                3000);
+                }
+            });
+    connect(m_webDavSession.data(), &WebDavSession::syncFailed, this, [this](const QString& message) {
+        if (m_db && !isLocked()) {
+            showMessage(tr("WebDAV sync failed: %1").arg(message), MessageWidget::Error, true);
+        }
+    });
+    connect(m_webDavSession.data(), &WebDavSession::conflictDetected, this, [this](const QString&) {
+        handleWebDavConflict();
+    });
+#endif
 
     m_blockAutoSave = false;
     m_reloading = false;
@@ -490,6 +525,11 @@ void DatabaseWidget::replaceDatabase(QSharedPointer<Database> db)
     m_groupView->changeDatabase(m_db);
     m_tagView->setDatabase(m_db);
     m_remoteSettings->setDatabase(m_db);
+#ifdef KPXC_FEATURE_NETWORK
+    if (m_webDavSession) {
+        m_webDavSession->setDatabasePath(m_db->filePath());
+    }
+#endif
 
     // Restore the new parent group pointer, if not found default to the root group
     // this prevents data loss when merging a database while creating a new entry
@@ -1323,6 +1363,13 @@ void DatabaseWidget::connectDatabaseSignals()
     connect(m_db.data(), &Database::databaseFileChanged, this, &DatabaseWidget::reloadDatabaseFile);
     connect(m_db.data(), &Database::databaseNonDataChanged, this, &DatabaseWidget::databaseNonDataChanged);
     connect(m_db.data(), &Database::databaseNonDataChanged, this, &DatabaseWidget::onDatabaseNonDataChanged);
+#ifdef KPXC_FEATURE_NETWORK
+    connect(m_db.data(), &Database::filePathChanged, this, [this](const QString&, const QString& newPath) {
+        if (m_webDavSession) {
+            m_webDavSession->setDatabasePath(newPath);
+        }
+    });
+#endif
 }
 
 void DatabaseWidget::loadDatabase(bool accepted)
@@ -1336,6 +1383,9 @@ void DatabaseWidget::loadDatabase(bool accepted)
     if (accepted) {
         emit databaseAboutToUnlock();
         replaceDatabase(openWidget->database());
+#ifdef KPXC_FEATURE_NETWORK
+        refreshWebDavBinding();
+#endif
         switchToMainView();
         processAutoOpen();
 
@@ -1511,6 +1561,9 @@ void DatabaseWidget::unlockDatabase(bool accepted)
         db = m_databaseOpenWidget->database();
     }
     replaceDatabase(db);
+#ifdef KPXC_FEATURE_NETWORK
+    refreshWebDavBinding();
+#endif
 
     restoreGroupEntryFocus(m_groupBeforeLock, m_entryBeforeLock);
     m_groupBeforeLock = QUuid();
@@ -2635,6 +2688,12 @@ bool DatabaseWidget::performSave(QString& errorMessage, const QString& fileName)
         ok = m_db->saveAs(fileName, saveAction, backupFilePath, &errorMessage);
     }
 
+#ifdef KPXC_FEATURE_NETWORK
+    if (ok && !m_suppressWebDavUpload && m_webDavSession) {
+        m_webDavSession->onLocalSaveSucceeded();
+    }
+#endif
+
     // Return control
     if (mainWindow) {
         mainWindow->setDisabled(false);
@@ -2847,3 +2906,280 @@ void DatabaseWidget::openDatabaseFromEntry(const Entry* entry, bool inBackground
     // Request to open the database file in the background with a password and keyfile
     emit requestOpenDatabase(dbFileInfo.canonicalFilePath(), inBackground, password, keyFileInfo.canonicalFilePath());
 }
+
+#ifdef KPXC_FEATURE_NETWORK
+
+void DatabaseWidget::refreshWebDavBinding()
+{
+    if (!m_webDavSession) {
+        return;
+    }
+    m_webDavSession->setDatabasePath(m_db ? m_db->filePath() : QString());
+    if (m_db && m_db->isInitialized()) {
+        m_webDavSession->resumePendingIfNeeded();
+    }
+}
+
+bool DatabaseWidget::isWebDavBound() const
+{
+    return m_webDavSession && m_webDavSession->isBound();
+}
+
+bool DatabaseWidget::hasWebDavConflict() const
+{
+    return m_webDavSession && m_webDavSession->hasConflict();
+}
+
+void DatabaseWidget::resolveWebDavConflict()
+{
+    handleWebDavConflict();
+}
+
+void DatabaseWidget::webDavSyncNow()
+{
+    if (m_webDavSession) {
+        m_webDavSession->syncNow();
+    }
+}
+
+QString DatabaseWidget::webDavStatusLabel() const
+{
+    if (!m_webDavSession || !m_webDavSession->isBound()) {
+        return {};
+    }
+    QString label = tr("WebDAV: %1").arg(m_webDavSession->remotePath());
+    if (m_webDavSession->hasConflict()) {
+        label += tr(" (conflict)");
+    } else if (m_webDavSession->hasPendingUpload()) {
+        label += tr(" (upload pending)");
+    }
+    return label;
+}
+
+void DatabaseWidget::handleWebDavConflict()
+{
+    if (!m_webDavSession || !m_webDavSession->isBound()) {
+        return;
+    }
+    if (m_webDavDialogOpen || m_webDavOperationInProgress) {
+        return;
+    }
+    if (!m_db || !m_db->isInitialized() || isLocked()) {
+        return;
+    }
+
+    WebDavConfig profile;
+    QString error;
+    if (!m_webDavSession->currentProfile(&profile, &error)) {
+        showMessage(tr("WebDAV: %1").arg(error), MessageWidget::Warning, true);
+        return;
+    }
+
+    m_webDavDialogOpen = true;
+    const QString detail =
+        tr("Profile: %1\nRemote file: %2").arg(profile.displayName(), profile.remoteFilePath());
+    const auto choice = WebDavUi::askConflictChoice(this, detail, true);
+    m_webDavDialogOpen = false;
+
+    switch (choice) {
+    case WebDavUi::ConflictChoice::OverwriteCloud:
+        webDavOverwriteCloud();
+        break;
+    case WebDavUi::ConflictChoice::DownloadCloud:
+        webDavDownloadCloud(false);
+        break;
+    case WebDavUi::ConflictChoice::Merge:
+        webDavDownloadCloud(true);
+        break;
+    case WebDavUi::ConflictChoice::Cancel:
+    default:
+        m_webDavSession->clearConflict();
+        break;
+    }
+}
+
+void DatabaseWidget::webDavOverwriteCloud()
+{
+    if (!m_webDavSession) {
+        return;
+    }
+    m_webDavSession->forceUploadCurrent();
+}
+
+void DatabaseWidget::webDavDownloadCloud(bool merge)
+{
+    if (!m_webDavSession || m_webDavOperationInProgress) {
+        return;
+    }
+    m_webDavOperationInProgress = true;
+    setDisabled(true);
+
+    QPointer<DatabaseWidget> self(this);
+    m_webDavSession->downloadWithInfo([self, merge](const DownloadResult& result, const WebDavConfig& profile) {
+        if (!self) {
+            return;
+        }
+        self->handleWebDavDownload(result, profile, merge);
+    });
+}
+
+void DatabaseWidget::handleWebDavDownload(const DownloadResult& result, const WebDavConfig& profile, bool merge)
+{
+    auto finish = [this]() {
+        setDisabled(false);
+        m_webDavOperationInProgress = false;
+    };
+
+    if (!result.ok) {
+        finish();
+        if (result.errorType == SyncErrorType::NotFound) {
+            showMessage(tr("WebDAV: the remote database no longer exists."), MessageWidget::Error, true);
+        } else {
+            showMessage(tr("WebDAV: download failed: %1").arg(result.error), MessageWidget::Error, true);
+        }
+        return;
+    }
+    if (!result.exists) {
+        finish();
+        showMessage(tr("WebDAV: the remote database no longer exists."), MessageWidget::Error, true);
+        return;
+    }
+    if (!m_db || !m_db->isInitialized() || m_db->filePath().isEmpty()) {
+        finish();
+        showMessage(tr("WebDAV: no local database is open to apply the download."), MessageWidget::Error, true);
+        return;
+    }
+
+    // Validate the downloaded database with the current credentials before touching the local file.
+    QTemporaryDir tempDir;
+    if (!tempDir.isValid()) {
+        finish();
+        showMessage(tr("WebDAV: unable to create a temporary directory for the downloaded database."),
+                    MessageWidget::Error,
+                    true);
+        return;
+    }
+    const QString tempPath = tempDir.filePath(QStringLiteral("remote.kdbx"));
+    QString writeError;
+    if (!WebDavPaths::writePrivateFileAtomically(tempPath, result.bytes, &writeError)) {
+        finish();
+        showMessage(tr("WebDAV: unable to stage the downloaded database: %1").arg(writeError),
+                    MessageWidget::Error,
+                    true);
+        return;
+    }
+    auto remoteDb = QSharedPointer<Database>::create(tempPath);
+    QString openError;
+    if (!remoteDb->open(m_db->key(), &openError)) {
+        finish();
+        showMessage(tr("WebDAV: the downloaded database could not be opened with the current credentials. "
+                       "Your local database was left unchanged. (%1)")
+                        .arg(openError),
+                    MessageWidget::Error,
+                    true);
+        return;
+    }
+
+    if (merge) {
+        Merger merger(remoteDb.data(), m_db.data());
+        const auto changes = merger.merge();
+        if (changes.isEmpty()) {
+            if (m_webDavSession) {
+                m_webDavSession->recordRemoteDownloaded(result.info);
+            }
+            finish();
+            showMessage(tr("WebDAV: no changes needed to be merged."), MessageWidget::Information, true, 3000);
+            return;
+        }
+
+        QString saveError;
+        m_suppressWebDavUpload = true;
+        const bool saved = performSave(saveError);
+        m_suppressWebDavUpload = false;
+        if (!saved) {
+            finish();
+            showMessage(tr("WebDAV: merged changes could not be saved locally: %1").arg(saveError),
+                        MessageWidget::Error,
+                        true);
+            return;
+        }
+
+        bool readOk = false;
+        const QByteArray mergedBytes = WebDavPaths::readFile(m_db->filePath(), &readOk);
+        if (!readOk || mergedBytes.isEmpty()) {
+            finish();
+            showMessage(tr("WebDAV: unable to read the merged database for upload."), MessageWidget::Error, true);
+            return;
+        }
+        if (m_webDavSession) {
+            m_webDavSession->uploadMergedBytes(mergedBytes, result.info);
+        }
+        finish();
+        showMessage(tr("WebDAV: merged changes from \"%1\"; uploading the merged database…").arg(profile.displayName()),
+                    MessageWidget::Positive,
+                    true,
+                    4000);
+        return;
+    }
+
+    // Download Cloud Version: replace the local database after opening a backup copy.
+    const QString localPath = m_db->filePath();
+    bool oldReadOk = false;
+    const QByteArray oldBytes = WebDavPaths::readFile(localPath, &oldReadOk);
+    if (oldReadOk && !oldBytes.isEmpty()) {
+        QString backupError;
+        WebDavPaths::writeFilePreservingPermissions(localPath + QStringLiteral(".webdav-backup"),
+                                                    oldBytes,
+                                                    &backupError);
+    }
+
+    QString replaceError;
+    if (!WebDavPaths::writeFilePreservingPermissions(localPath, result.bytes, &replaceError)) {
+        finish();
+        showMessage(tr("WebDAV: unable to replace the local database: %1").arg(replaceError),
+                    MessageWidget::Error,
+                    true);
+        return;
+    }
+
+    auto newDb = QSharedPointer<Database>::create(localPath);
+    QString newOpenError;
+    if (!newDb->open(m_db->key(), &newOpenError)) {
+        // Restore the previous local bytes so a failed switch never destroys local data.
+        if (oldReadOk && !oldBytes.isEmpty()) {
+            QString restoreError;
+            WebDavPaths::writeFilePreservingPermissions(localPath, oldBytes, &restoreError);
+        }
+        finish();
+        showMessage(tr("WebDAV: the downloaded database could not be opened (%1). Your local database was restored.")
+                        .arg(newOpenError),
+                    MessageWidget::Error,
+                    true);
+        return;
+    }
+
+    const QUuid groupBefore = m_groupView && m_groupView->currentGroup() ? m_groupView->currentGroup()->uuid()
+                                                                         : m_db->rootGroup()->uuid();
+    const QUuid entryBefore =
+        m_entryView && m_entryView->currentEntry() ? m_entryView->currentEntry()->uuid() : QUuid();
+
+    m_reloading = true;
+    m_blockAutoSave = true;
+    m_db->setIgnoreFileChangesUntilSaved(true);
+    replaceDatabase(newDb);
+    restoreGroupEntryFocus(groupBefore, entryBefore);
+    m_reloading = false;
+    m_blockAutoSave = false;
+
+    if (m_webDavSession) {
+        m_webDavSession->recordRemoteDownloaded(result.info);
+    }
+    finish();
+    showMessage(tr("WebDAV: downloaded the latest database from \"%1\".").arg(profile.displayName()),
+                MessageWidget::Positive,
+                true,
+                3000);
+}
+
+#endif // KPXC_FEATURE_NETWORK
+

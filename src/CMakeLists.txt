@@ -48,6 +48,11 @@ set(core_SOURCES
         core/Tools.cpp
         core/Totp.cpp
         core/Translator.cpp
+        core/webdav/WebDavConfig.cpp
+        core/webdav/WebDavCrypto.cpp
+        core/webdav/WebDavProtocol.cpp
+        core/webdav/WebDavSettingsService.cpp
+        core/webdav/WebDavStateStore.cpp
         cli/Utils.cpp
         crypto/Crypto.cpp
         crypto/CryptoHash.cpp
@@ -311,6 +316,11 @@ endif()
 
 if(KPXC_FEATURE_NETWORK)
     list(APPEND gui_SOURCES
+            gui/webdav/WebDavClient.cpp
+            gui/webdav/WebDavSyncService.cpp
+            gui/webdav/WebDavSession.cpp
+            gui/webdav/WebDavSettingsDialog.cpp
+            gui/webdav/WebDavUi.cpp
             networking/HibpDownloader.cpp
             networking/NetworkManager.cpp
             networking/UpdateChecker.cpp
